@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jogo da Forca - Comunicação Alternativa</title>
+
+<style>
+    body{
+        margin:0;
+        font-family:Arial, Helvetica, sans-serif;
+        background:linear-gradient(135deg,#4facfe,#00f2fe);
+        text-align:center;
+        color:#fff;
+    }
+
+    h1{
+        background:#ff9800;
+        margin:0;
+        padding:20px;
+        font-size:40px;
+        text-shadow:2px 2px 4px #000;
+    }
+
+    .container{
+        padding:20px;
+    }
+
+    .imagem-box{
+        background:white;
+        width:250px;
+        height:250px;
+        margin:20px auto;
+        border-radius:20px;
+        border:8px solid #ffeb3b;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        overflow:hidden;
+        box-shadow:0 0 20px rgba(0,0,0,0.3);
+    }
+
+    .imagem-box img{
+        width:100%;
+        height:100%;
+        object-fit:contain;
+    }
+
+    .nome-pictograma{
+        font-size:28px;
+        font-weight:bold;
+        background:#673ab7;
+        display:inline-block;
+        padding:10px 20px;
+        border-radius:15px;
+        margin-bottom:20px;
+    }
+
+    .palavra{
+        display:flex;
+        justify-content:center;
+        gap:10px;
+        margin:20px 0;
+        flex-wrap:wrap;
+    }
+
+    .letra{
+        width:45px;
+        height:55px;
+        border-bottom:5px solid white;
+        font-size:40px;
+        font-weight:bold;
+        text-transform:uppercase;
+    }
+
+    .teclado{
+        max-width:900px;
+        margin:auto;
+        display:flex;
+        flex-wrap:wrap;
+        justify-content:center;
+        gap:10px;
+    }
+
+    .tecla{
+        width:55px;
+        height:55px;
+        border:none;
+        border-radius:15px;
+        font-size:24px;
+        font-weight:bold;
+        background:#fff;
+        color:#333;
+        cursor:pointer;
+        transition:0.3s;
+    }
+
+    .tecla:hover{
+        transform:scale(1.1);
+        background:#ffeb3b;
+    }
+
+    .tecla:disabled{
+        background:#999;
+        color:#fff;
+        cursor:not-allowed;
+    }
+
+    .painel{
+        display:flex;
+        justify-content:center;
+        gap:30px;
+        margin:20px;
+        font-size:24px;
+        font-weight:bold;
+    }
+
+    .mensagem{
+        font-size:30px;
+        margin:20px;
+        font-weight:bold;
+        min-height:40px;
+    }
+
+    button.extra{
+        margin:10px;
+        padding:15px 25px;
+        border:none;
+        border-radius:15px;
+        background:#ff5722;
+        color:white;
+        font-size:20px;
+        cursor:pointer;
+    }
+
+    button.extra:hover{
+        background:#e64a19;
+    }
+
+    canvas{
+        background:white;
+        border-radius:20px;
+        margin:20px auto;
+        display:block;
+    }
+
+    .confete{
+        position:fixed;
+        width:10px;
+        height:10px;
+        background:red;
+        top:-10px;
+        animation:cair 3s linear forwards;
+    }
+
+    @keyframes cair{
+        to{
+            transform:translateY(100vh) rotate(720deg);
+            opacity:0;
+        }
+    }
+
+</style>
+</head>
+<body>
+
+<h1>🎯 JOGO DA FORCA - COMUNICAÇÃO ALTERNATIVA</h1>
+
+<div class="container">
+
+    <div class="painel">
+        <div>⭐ Acertos: <span id="acertos">0</span></div>
+        <div>❌ Erros: <span id="erros">0</span></div>
+    </div>
+
+    <canvas id="forca" width="250" height="300"></canvas>
+
+    <div class="imagem-box">
+        <img id="imagem" src="">
+    </div>
+
+    <div class="nome-pictograma" id="nomePictograma">
+        PICTOGRAMA
+    </div>
+
+    <div class="palavra" id="palavra"></div>
+
+    <div class="mensagem" id="mensagem"></div>
+
+    <button class="extra" onclick="falarPalavra()">
+        🔊 OUVIR PALAVRA
+    </button>
+
+    <button class="extra" onclick="novaRodada()">
+        🔄 NOVA PALAVRA
+    </button>
+
+    <div class="teclado" id="teclado"></div>
+
+</div>
+
+<script>
+
+const palavras = [
+    {imagem:"img (1).png", palavra:"BOLA"},
+    {imagem:"img (2).png", palavra:"CASA"},
+    {imagem:"img (3).png", palavra:"GATO"},
+    {imagem:"img (4).png", palavra:"SAPO"},
+    {imagem:"img (5).png", palavra:"PATO"},
+    {imagem:"img (6).png", palavra:"LUA"},
+    {imagem:"img (7).png", palavra:"SOL"},
+    {imagem:"img (8).png", palavra:"PEIXE"},
+    {imagem:"img (9).png", palavra:"CARRO"},
+    {imagem:"img (10).png", palavra:"FLOR"},
+    {imagem:"img (11).png", palavra:"MACA"},
+    {imagem:"img (12).png", palavra:"BANANA"},
+    {imagem:"img (13).png", palavra:"CACHORRO"},
+    {imagem:"img (14).png", palavra:"PANELA"},
+    {imagem:"img (15).png", palavra:"LIVRO"},
+    {imagem:"img (16).png", palavra:"ESCOLA"},
+    {imagem:"img (17).png", palavra:"BEBE"},
+    {imagem:"img (18).png", palavra:"JANELA"},
+    {imagem:"img (19).png", palavra:"CADEIRA"},
+    {imagem:"img (20).png", palavra:"FOGUETE"},
+    {imagem:"img (21).png", palavra:"TREM"},
+    {imagem:"img (22).png", palavra:"AVIÃO"},
+    {imagem:"img (23).png", palavra:"BICICLETA"},
+    {imagem:"img (24).png", palavra:"CAMISA"},
+    {imagem:"img (25).png", palavra:"ESCOVA"}
+];
+
+const teclado = document.getElementById("teclado");
+const palavraDiv = document.getElementById("palavra");
+const imagem = document.getElementById("imagem");
+const nomePictograma = document.getElementById("nomePictograma");
+const mensagem = document.getElementById("mensagem");
+
+let palavraAtual = "";
+let letrasCorretas = [];
+let erros = 0;
+let acertos = 0;
+let errosTotal = 0;
+let indiceAnterior = -1;
+
+function falar(texto){
+    const voz = new SpeechSynthesisUtterance(texto);
+    voz.lang = "pt-BR";
+    speechSynthesis.speak(voz);
+}
+
+function criarTeclado(){
+    teclado.innerHTML = "";
+
+    const letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    letras.split("").forEach(letra => {
+        const btn = document.createElement("button");
+        btn.className = "tecla";
+        btn.innerText = letra;
+
+        btn.onclick = () => verificarLetra(letra, btn);
+
+        teclado.appendChild(btn);
+    });
+}
+
+function desenharForca(){
+    const canvas = document.getElementById("forca");
+    const ctx = canvas.getContext("2d");
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.lineWidth = 4;
+
+    // estrutura
+    ctx.beginPath();
+    ctx.moveTo(20,280);
+    ctx.lineTo(200,280);
+    ctx.moveTo(60,280);
+    ctx.lineTo(60,30);
+    ctx.lineTo(160,30);
+    ctx.lineTo(160,60);
+    ctx.stroke();
+
+    // cabeça
+    if(erros > 0){
+        ctx.beginPath();
+        ctx.arc(160,85,25,0,Math.PI*2);
+        ctx.stroke();
+    }
+
+    // tronco
+    if(erros > 1){
+        ctx.beginPath();
+        ctx.moveTo(160,110);
+        ctx.lineTo(160,180);
+        ctx.stroke();
+    }
+
+    // braço esquerdo
+    if(erros > 2){
+        ctx.beginPath();
+        ctx.moveTo(160,130);
+        ctx.lineTo(130,160);
+        ctx.stroke();
+    }
+
+    // braço direito
+    if(erros > 3){
+        ctx.beginPath();
+        ctx.moveTo(160,130);
+        ctx.lineTo(190,160);
+        ctx.stroke();
+    }
+
+    // perna esquerda
+    if(erros > 4){
+        ctx.beginPath();
+        ctx.moveTo(160,180);
+        ctx.lineTo(130,220);
+        ctx.stroke();
+    }
+
+    // perna direita
+    if(erros > 5){
+        ctx.beginPath();
+        ctx.moveTo(160,180);
+        ctx.lineTo(190,220);
+        ctx.stroke();
+    }
+}
+
+function atualizarPalavra(){
+    palavraDiv.innerHTML = "";
+
+    palavraAtual.split("").forEach(letra => {
+
+        const span = document.createElement("div");
+        span.className = "letra";
+
+        if(letrasCorretas.includes(letra)){
+            span.innerText = letra;
+        }
+
+        palavraDiv.appendChild(span);
+    });
+
+    verificarVitoria();
+}
+
+function verificarLetra(letra, botao){
+
+    botao.disabled = true;
+
+    falar(letra);
+
+    if(palavraAtual.includes(letra)){
+
+        letrasCorretas.push(letra);
+
+        atualizarPalavra();
+
+        mensagem.innerText = "🎉 Muito bem!";
+        falar("Muito bem");
+
+    } else {
+
+        erros++;
+        errosTotal++;
+
+        document.getElementById("erros").innerText = errosTotal;
+
+        desenharForca();
+
+        mensagem.innerText = "❌ Ops! Letra errada!";
+        falar("Ops, letra errada");
+
+        if(erros >= 6){
+
+            mensagem.innerText = "😢 Tente novamente!";
+            falar("Tente novamente");
+
+            setTimeout(()=>{
+                novaRodada();
+            },3000);
+        }
+    }
+}
+
+function verificarVitoria(){
+
+    const venceu = palavraAtual.split("").every(l => letrasCorretas.includes(l));
+
+    if(venceu){
+
+        acertos++;
+
+        document.getElementById("acertos").innerText = acertos;
+
+        mensagem.innerText = "🏆 Parabéns, você acertou!";
+        falar("Parabéns, você acertou");
+
+        criarConfetes();
+
+        setTimeout(()=>{
+            novaRodada();
+        },4000);
+    }
+}
+
+function criarConfetes(){
+
+    for(let i=0;i<80;i++){
+
+        const confete = document.createElement("div");
+
+        confete.className = "confete";
+
+        confete.style.left = Math.random()*100 + "vw";
+
+        confete.style.background = 
+            `hsl(${Math.random()*360},100%,50%)`;
+
+        confete.style.animationDuration =
+            (Math.random()*3+2)+"s";
+
+        document.body.appendChild(confete);
+
+        setTimeout(()=>{
+            confete.remove();
+        },5000);
+    }
+}
+
+function falarPalavra(){
+    falar(nomePictograma.innerText);
+}
+
+function novaRodada(){
+
+    erros = 0;
+    letrasCorretas = [];
+
+    desenharForca();
+
+    let indice;
+
+    do{
+        indice = Math.floor(Math.random() * palavras.length);
+    } while(indice === indiceAnterior);
+
+    indiceAnterior = indice;
+
+    const item = palavras[indice];
+
+    palavraAtual = item.palavra.toUpperCase();
+
+    imagem.src = item.imagem;
+
+    nomePictograma.innerText = item.palavra;
+
+    mensagem.innerText = "✨ Você consegue!";
+
+    criarTeclado();
+
+    atualizarPalavra();
+
+    falar("Nova rodada");
+    falar(item.palavra);
+}
+
+novaRodada();
+
+</script>
+
+</body>
+</html>

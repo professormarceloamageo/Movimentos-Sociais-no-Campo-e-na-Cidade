@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Página Inicial dos Jogos</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:linear-gradient(135deg,#4facfe,#00f2fe);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    overflow:hidden;
+}
+
+.container{
+    text-align:center;
+    width:90%;
+}
+
+h1{
+    color:white;
+    font-size:50px;
+    text-shadow:3px 3px 5px rgba(0,0,0,0.4);
+    margin-bottom:40px;
+}
+
+.botoes{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:40px;
+}
+
+.card{
+    width:280px;
+    background:white;
+    border-radius:25px;
+    overflow:hidden;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+    transition:0.3s;
+    cursor:pointer;
+    text-decoration:none;
+}
+
+.card:hover{
+    transform:scale(1.05);
+}
+
+.card img{
+    width:100%;
+    height:220px;
+    object-fit:contain;
+    background:#f5f5f5;
+}
+
+.card h2{
+    margin:0;
+    padding:20px;
+    background:#ff9800;
+    color:white;
+    font-size:32px;
+}
+
+.decoracao{
+    position:fixed;
+    width:25px;
+    height:25px;
+    border-radius:50%;
+    opacity:0.4;
+    animation:flutuar 12s linear infinite;
+}
+
+@keyframes flutuar{
+    from{
+        transform:translateY(100vh) rotate(0deg);
+    }
+    to{
+        transform:translateY(-120vh) rotate(720deg);
+    }
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🎮 JOGOS EDUCATIVOS 🎮</h1>
+
+    <div class="botoes">
+
+        <a class="card" href="jogo1.html"
+           onclick="falarPagina('Jogo 1')">
+            <img src="img (3).png" alt="Jogo 1">
+            <h2>JOGO 1</h2>
+        </a>
+
+        <a class="card" href="jogo2.html"
+           onclick="falarPagina('Jogo 2')">
+            <img src="img (12).png" alt="Jogo 2">
+            <h2>JOGO 2</h2>
+        </a>
+
+        <a class="card" href="jogo3.html"
+           onclick="falarPagina('Jogo 3')">
+            <img src="img (21).png" alt="Jogo 3">
+            <h2>JOGO 3</h2>
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+
+function falarPagina(nome){
+
+    const voz = new SpeechSynthesisUtterance(nome);
+
+    voz.lang = "pt-BR";
+    voz.rate = 0.9;
+
+    speechSynthesis.speak(voz);
+}
+
+// decoração animada
+
+for(let i=0; i<25; i++){
+
+    const bola = document.createElement("div");
+
+    bola.className = "decoracao";
+
+    bola.style.left = Math.random()*100 + "vw";
+
+    bola.style.background =
+        `hsl(${Math.random()*360},100%,50%)`;
+
+    bola.style.animationDuration =
+        (Math.random()*10 + 5) + "s";
+
+    bola.style.width =
+        (Math.random()*30 + 10) + "px";
+
+    bola.style.height = bola.style.width;
+
+    document.body.appendChild(bola);
+}
+
+</script>
+
+</body>
+</html>

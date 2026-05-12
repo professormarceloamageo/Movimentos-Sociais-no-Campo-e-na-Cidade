@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Jogo CAA - Movimentos Sociais</title>
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --primary: #3498db;
+            --success: #2ecc71;
+            --error: #e74c3c;
+        }
+        body { font-family: 'Arial Round', sans-serif; background-color: var(--bg); display: flex; flex-direction: column; align-items: center; padding: 20px; overflow-x: hidden; }
+        h1 { color: #2c3e50; margin-bottom: 5px; }
+        .score-box { font-size: 24px; font-weight: bold; color: #2c3e50; background: white; padding: 10px 20px; border-radius: 50px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        
+        .container { display: flex; gap: 50px; max-width: 1100px; justify-content: center; align-items: flex-start; }
+        
+        /* Container das Imagens (Pictogramas) */
+        .items-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; background: #fff; padding: 20px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        .pictograma { width: 100px; height: 100px; cursor: grab; border-radius: 12px; transition: transform 0.2s; touch-action: none; border: 4px solid #eee; }
+        .pictograma:hover { transform: scale(1.05); border-color: var(--primary); }
+
+        /* Container dos Nomes (Alvos) */
+        .targets-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .target { width: 220px; height: 100px; border: 4px dashed #bdc3c7; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: #fff; font-weight: bold; font-size: 18px; color: #34495e; text-align: center; padding: 10px; transition: all 0.3s; }
+        .target.drag-over { border-color: var(--primary); background: #ebf5fb; transform: scale(1.02); }
+        .target.correct { border-color: var(--success); background: #eafaf1; color: #27ae60; border-style: solid; }
+        
+        svg { width: 100%; height: 100%; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <h1>Movimentos Sociais: Campo e Cidade</h1>
+    <div class="score-box">Pontos: <span id="score">0</span></div>
+
+    <div class="container">
+        <div class="items-grid" id="source-grid"></div>
+        <div class="targets-grid" id="target-grid"></div>
+    </div>
+
+    <script>
+        // Definição dos Pictogramas CAA (SVG para não precisar de arquivos externos)
+        const data = [
+            { id: 1, name: "Reforma Agrária", color: "#e67e22", icon: '<rect x="20" y="50" width="60" height="30" fill="#8B4513"/><path d="M20 50 L50 20 L80 50" fill="#2ecc71"/>' },
+            { id: 2, name: "Luta Indígena", color: "#16a085", icon: '<circle cx="50" cy="40" r="15" fill="#d35400"/><path d="M50 20 L50 10 M40 22 L35 15 M60 22 L65 15" stroke="white" stroke-width="4"/>' },
+            { id: 3, name: "Movimento Sem Teto", color: "#e74c3c", icon: '<path d="M20 80 L20 40 L50 15 L80 40 L80 80 Z" fill="none" stroke="black" stroke-width="6"/><rect x="40" y="55" width="20" height="25" fill="black"/>' },
+            { id: 4, name: "Movimento Zapatista", color: "#2c3e50", icon: '<circle cx="50" cy="50" r="35" fill="black"/><rect x="30" y="45" width="40" height="10" fill="white"/>' },
+            { id: 5, name: "Agricultura Familiar", color: "#27ae60", icon: '<path d="M30 70 Q50 20 70 70" fill="none" stroke="#f1c40f" stroke-width="8"/><circle cx="50" cy="80" r="10" fill="#e67e22"/>' },
+            { id: 6, name: "Direitos Quilombolas", color: "#8e44ad", icon: '<path d="M30 80 V40 H70 V80" fill="none" stroke="black" stroke-width="8"/><path d="M20 40 H80" stroke="black" stroke-width="8"/>' },
+            { id: 7, name: "Sindicato Operário", color: "#2980b9", icon: '<circle cx="40" cy="40" r="15" fill="none" stroke="black" stroke-width="8"/><circle cx="60" cy="60" r="15" fill="none" stroke="black" stroke-width="8"/>' },
+            { id: 8, name: "Preservação Ambiental", color: "#2ecc71", icon: '<path d="M50 80 V30 M50 50 L30 30 M50 60 L70 40" stroke="#27ae60" stroke-width="10" stroke-linecap="round"/>' }
+        ];
+
+        let score = 0;
+        const synth = window.speechSynthesis;
+
+        function speak(text) {
+            synth.cancel();
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.lang = 'pt-BR';
+            synth.speak(msg);
+        }
+
+        function setup() {
+            const sourceGrid = document.getElementById('source-grid');
+            const targetGrid = document.getElementById('target-grid');
+
+            // Embaralhar imagens
+            const shuffled = [...data].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'pictograma';
+                div.draggable = true;
+                div.id = `item-${item.id}`;
+                div.style.backgroundColor = item.color;
+                div.innerHTML = `<svg viewBox="0 0 100 100">${item.icon}</svg>`;
+                
+                div.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text', item.id);
+                    speak(item.name);
+                });
+                
+                sourceGrid.appendChild(div);
+            });
+
+            data.forEach(item => {
+                const target = document.createElement('div');
+                target.className = 'target';
+                target.innerText = item.name;
+                target.dataset.id = item.id;
+
+                target.addEventListener('dragover', e => e.preventDefault());
+                target.addEventListener('dragenter', () => target.classList.add('drag-over'));
+                target.addEventListener('dragleave', () => target.classList.remove('drag-over'));
+
+                target.addEventListener('drop', e => {
+                    target.classList.remove('drag-over');
+                    const draggedId = e.dataTransfer.getData('text');
+
+                    if(draggedId == target.dataset.id) {
+                        target.classList.add('correct');
+                        target.innerHTML = "✅ " + item.name;
+                        document.getElementById(`item-${draggedId}`).style.visibility = 'hidden';
+                        score += 10;
+                        document.getElementById('score').innerText = score;
+                        speak("Muito bem! " + item.name);
+                    } else {
+                        speak("Tente outro campo.");
+                    }
+                });
+
+                targetGrid.appendChild(target);
+            });
+        }
+
+        setup();
+    </script>
+</body>
+</html>
